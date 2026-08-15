@@ -1,0 +1,170 @@
+{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-hero.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-reveal.js' | asset_url | script_tag }}
+{{ 'purelane-hero.js' | asset_url | script_tag }}
+
+<section class="hero purelane" id="section-{{ section.id }}" data-purelane-hero>
+  <div class="hero-grid">
+
+    {%- assign badge_blocks = section.blocks | where: 'type', 'badge' -%}
+    {%- if badge_blocks.size > 0 -%}
+      <div class="badges glass-2" aria-label="Product promises">
+        {%- for block in badge_blocks -%}
+          <div class="badge" {{ block.shopify_attributes }}>
+            <span class="bi">{{ block.settings.icon }}</span>
+            <span>{{ block.settings.label }}</span>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="hero-copy">
+      <h1 class="d1 rv in">
+        {{ section.settings.heading_line_1 }}<br>
+        {{ section.settings.heading_line_2 }}<br>
+        <span class="lime">{{ section.settings.heading_accent }}</span>
+      </h1>
+      <div class="rule rv rv-d1">
+        <i></i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+        <i></i>
+      </div>
+      {% if section.settings.subheading != blank %}<p class="lede rv rv-d2">{{ section.settings.subheading }}</p>{% endif %}
+
+      <div class="hero-cta rv rv-d3">
+        {% if section.settings.primary_label != blank %}
+          <a class="btn btn-primary" href="{{ section.settings.primary_link | default: '#shop' }}">
+            {{ section.settings.primary_label }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+          </a>
+        {% endif %}
+        {% if section.settings.secondary_label != blank %}
+          <a class="btn btn-ghost" href="{{ section.settings.secondary_link | default: '#' }}">{{ section.settings.secondary_label }}</a>
+        {% endif %}
+      </div>
+
+      {%- if badge_blocks.size > 0 -%}
+        <div class="badgestrip rv rv-d4">
+          {%- for block in badge_blocks -%}
+            <div class="glass-2">{{ block.settings.icon }}{{ block.settings.label }}</div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- assign slide_blocks = section.blocks | where: 'type', 'slide' -%}
+    {%- if slide_blocks.size > 0 -%}
+      <div class="hero-prod">
+        <div class="hstage" data-hero-stage>
+          {%- for block in slide_blocks -%}
+            {%- assign value_product = block.settings.value_product -%}
+            <div class="hslide{% if forloop.first %} on{% endif %}" {{ block.shopify_attributes }}>
+              <div class="hstack">
+                {%- for i in (1..3) -%}
+                  {%- assign img_key = 'image_product_' | append: i -%}
+                  {%- assign img_product = block.settings[img_key] -%}
+                  {%- if img_product != blank and img_product.featured_image -%}
+                    <img class="hp pos-{{ i }}" src="{{ img_product.featured_image | image_url: width: 480 }}" alt="{{ img_product.title | escape }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+              <div class="glass-2 ptag">
+                <span class="lbl">{{ block.settings.label }}</span>
+                {%- if value_product != blank -%}
+                  <span class="val">
+                    <strong>{{ value_product.price | money }}</strong>
+                    {% if value_product.compare_at_price_max > value_product.price %}<s>{{ value_product.compare_at_price_max | money }}</s>{% endif %}
+                  </span>
+                  {% if value_product.compare_at_price_max > value_product.price %}
+                    {%- assign save_amt = value_product.compare_at_price_max | minus: value_product.price -%}
+                    <span class="cut">Save {{ save_amt | money }}</span>
+                  {% endif %}
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+        {%- if slide_blocks.size > 1 -%}
+          <div class="hdots">
+            {%- for block in slide_blocks -%}
+              <button type="button" data-hero-dot class="{% if forloop.first %}on{% endif %}" aria-label="Show slide {{ forloop.index }}"></button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+<style>
+  #section-{{ section.id }} .hstage{position:relative}
+  #section-{{ section.id }} .hslide{position:absolute;inset:0;opacity:0;transition:opacity .6s var(--ease);display:flex;align-items:flex-end;justify-content:center}
+  #section-{{ section.id }} .hslide:first-child{position:relative}
+  #section-{{ section.id }} .hslide.on{opacity:1;position:relative}
+  #section-{{ section.id }} .hstack{display:flex;align-items:flex-end;justify-content:center;gap:clamp(-24px,-3vw,-8px);width:100%}
+  #section-{{ section.id }} .hp{position:relative;height:clamp(180px,26vw,340px);width:auto;object-fit:contain;filter:drop-shadow(0 34px 54px rgba(2,20,19,.6))}
+  #section-{{ section.id }} .hp.pos-2{height:clamp(150px,21vw,280px);margin-bottom:6px}
+  #section-{{ section.id }} .hp.pos-3{height:clamp(130px,18vw,240px);margin-bottom:2px}
+  #section-{{ section.id }} .ptag{position:absolute;left:0;bottom:8px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+  #section-{{ section.id }} .ptag .lbl{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--paper-2)}
+  #section-{{ section.id }} .ptag .val strong{font-family:'Outfit',sans-serif;font-size:16px;color:var(--surface)}
+  #section-{{ section.id }} .ptag .val s{font-size:11px;color:var(--paper-3);margin-left:6px}
+  #section-{{ section.id }} .ptag .cut{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+  #section-{{ section.id }} .hdots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+  #section-{{ section.id }} .hdots button{width:6px;height:6px;border-radius:50%;background:rgba(236,230,247,.3)}
+  #section-{{ section.id }} .hdots button.on{background:var(--accent);width:16px;border-radius:999px}
+</style>
+
+{% schema %}
+{
+  "name": "Purelane: Hero",
+  "tag": "section",
+  "class": "section-purelane-hero",
+  "settings": [
+    { "type": "text", "id": "heading_line_1", "label": "Heading line 1", "default": "Clean" },
+    { "type": "text", "id": "heading_line_2", "label": "Heading line 2", "default": "That" },
+    { "type": "text", "id": "heading_accent", "label": "Heading accent line", "default": "Lasts" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Homecare that works on the toughest grime, made from plants." },
+    { "type": "text", "id": "primary_label", "label": "Primary button label", "default": "Shop now" },
+    { "type": "url", "id": "primary_link", "label": "Primary button link" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary button label", "default": "How it works" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary button link" }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Trust badge",
+      "settings": [
+        { "type": "html", "id": "icon", "label": "Icon (SVG)", "info": "Paste an inline SVG icon" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Plant powered" }
+      ]
+    },
+    {
+      "type": "slide",
+      "name": "Product slide",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Slide label", "default": "Single bottle" },
+        { "type": "product", "id": "value_product", "label": "Price source product", "info": "Price and compare-at price shown on this slide come from here (e.g. a 'buy 2' bundle product)." },
+        { "type": "header", "content": "Product images shown (up to 3, stacked)" },
+        { "type": "product", "id": "image_product_1", "label": "Image 1" },
+        { "type": "product", "id": "image_product_2", "label": "Image 2" },
+        { "type": "product", "id": "image_product_3", "label": "Image 3" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane: Hero",
+      "blocks": [
+        { "type": "badge", "settings": { "label": "Plant powered" } },
+        { "type": "badge", "settings": { "label": "Safe for kids & pets" } },
+        { "type": "badge", "settings": { "label": "Zero harsh chemicals" } },
+        { "type": "slide", "settings": { "label": "Single bottle" } },
+        { "type": "slide", "settings": { "label": "Any 2 products" } },
+        { "type": "slide", "settings": { "label": "Any 3 products" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

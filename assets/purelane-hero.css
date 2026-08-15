@@ -1,0 +1,40 @@
+/* ---------- HERO ---------- */
+.purelane .hero{position:relative;z-index:2;min-height:82vh;min-height:82svh;display:flex;align-items:flex-end;
+  padding:150px 0 var(--sec-y);background:linear-gradient(178deg,#1ea38d 0%,#0b8578 22%,#017069 48%,#4b3a8f 74%,#01524e 100%);
+  border-radius:0 0 var(--r) var(--r);overflow:hidden}
+.purelane .hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(102deg,rgba(1,45,42,.68) 0%,rgba(1,45,42,.40) 30%,rgba(1,45,42,.10) 52%,transparent 66%)}
+@media(max-width:900px){.purelane .hero::before{
+  background:linear-gradient(180deg,rgba(1,45,42,.44) 0%,rgba(1,45,42,.22) 34%,rgba(1,40,38,.60) 100%)}}
+.purelane .hero-grid{max-width:var(--maxw);margin:0 auto;padding:0 18px;width:100%;position:relative;z-index:2}
+.purelane .hero-copy{max-width:600px;position:relative;z-index:3}
+.purelane .hero h1{margin-bottom:20px;text-shadow:0 6px 40px rgba(2,20,19,.55)}
+.purelane .hero-cta{display:flex;gap:11px;flex-wrap:wrap;margin-top:26px}
+
+.purelane .hero-prod{position:absolute;right:2%;bottom:28px;width:min(50vw,560px);z-index:2;
+  filter:drop-shadow(0 34px 54px rgba(2,20,19,.6))}
+.purelane .hero-prod img{width:100%;height:auto;object-fit:contain}
+@media(max-width:1200px){
+  .purelane .hero-copy{max-width:470px}
+  .purelane .hero-prod{width:min(44vw,440px);right:3%}
+}
+@media(max-width:900px){
+  .purelane .hero{padding-top:132px}
+  .purelane .hero-copy{max-width:none}
+  .purelane .hero-prod{position:relative;right:auto;bottom:auto;width:min(88vw,420px);margin:20px auto 0}
+}
+
+.purelane .badges{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:96px;z-index:4;
+  display:flex;flex-direction:column;gap:2px;padding:12px 8px;border-radius:20px}
+.purelane .badge{text-align:center;padding:11px 4px}
+.purelane .badge+.badge{border-top:1px solid rgba(236,230,247,.14)}
+.purelane .badge .bi{width:38px;height:38px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(236,230,247,.10);border:1px solid rgba(236,230,247,.22);color:var(--accent)}
+.purelane .badge .bi svg{width:19px;height:19px}
+.purelane .badge span{display:block;font-size:8.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--paper-2);line-height:1.34}
+@media(max-width:900px){.purelane .badges{display:none}}
+
+.purelane .badgestrip{display:flex;gap:8px;margin-top:24px}
+.purelane .badgestrip div{flex:1;text-align:center;padding:11px 6px;border-radius:14px;font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--paper-2);line-height:1.3}
+.purelane .badgestrip svg{width:18px;height:18px;margin:0 auto 6px;color:var(--accent)}
+@media(min-width:901px){.purelane .badgestrip{display:none}}

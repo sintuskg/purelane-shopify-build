@@ -1,0 +1,96 @@
+{% comment %}
+  Renders one product card.
+  Usage: {% render 'purelane-product-card', product: product, reveal_class: 'rv' %}
+
+  Data sources (all real Shopify data, nothing hardcoded):
+    - product.title / product.url / product.featured_image
+    - product.price_min / compare_at_price_max via `price` filters
+    - product.available for sold-out state
+    - product.metafields.custom.rating / custom.review_count
+      -> these two metafields don't exist natively on Shopify products.
+         Created as: custom.rating (number_decimal), custom.review_count (number_integer).
+         Card hides the rating row entirely if they're blank, rather than
+         faking a number, so a merchant who hasn't filled them in doesn't
+         ship a lie.
+    - product.metafields.custom.badge_label (single_line_text)
+      -> optional "Best seller / New / Top rated" pill. Blank = no pill.
+{% endcomment %}
+
+{%- liquid
+  assign card_image = product.featured_image
+  assign compare_price = product.compare_at_price_max
+  assign is_on_sale = false
+  if compare_price > product.price
+    assign is_on_sale = true
+    assign pct_off = compare_price | minus: product.price | times: 100 | divided_by: compare_price
+  endif
+-%}
+
+<article class="glass card {{ reveal_class }} {{ reveal_delay_class }}" {% if not product.available %}data-sold-out="true"{% endif %}>
+  <a href="{{ product.url | default: '#' }}" class="shot" aria-hidden="{{ product.url == blank }}">
+    {% if product.metafields.custom.badge_label != blank %}
+      <span class="pill">{{ product.metafields.custom.badge_label }}</span>
+    {% endif %}
+    {% if not product.available %}
+      <span class="pill pill-out">Sold out</span>
+    {% endif %}
+
+    {% if card_image %}
+      <img
+        src="{{ card_image | image_url: width: 400 }}"
+        srcset="{{ card_image | image_url: width: 300 }} 300w, {{ card_image | image_url: width: 600 }} 600w, {{ card_image | image_url: width: 900 }} 900w"
+        sizes="(min-width: 900px) 25vw, 45vw"
+        alt="{{ card_image.alt | default: product.title | escape }}"
+        width="{{ card_image.width }}"
+        height="{{ card_image.height }}"
+        loading="lazy"
+        class="pimg-real"
+      >
+    {% else %}
+      {%- comment -%} No native image: production-safe placeholder, not a broken <img>. {%- endcomment -%}
+      <span class="pimg-placeholder" role="img" aria-label="{{ product.title | escape }} — image coming soon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3"/>
+          <circle cx="9" cy="9" r="1.6"/>
+          <path d="m21 15-5-5L5 21"/>
+        </svg>
+      </span>
+    {% endif %}
+  </a>
+
+  <h4 class="card-title">
+    <a href="{{ product.url | default: '#' }}">{{ product.title }}</a>
+  </h4>
+
+  {%- if product.metafields.custom.rating != blank and product.metafields.custom.review_count != blank -%}
+    <div class="rate">
+      <b>&#9733; {{ product.metafields.custom.rating }}</b> &middot; {{ product.metafields.custom.review_count }} reviews
+    </div>
+  {%- endif -%}
+
+  <div class="pr">
+    <strong>{{ product.price | money }}</strong>
+    {% if is_on_sale %}
+      <s>{{ compare_price | money }}</s>
+      <em>{{ pct_off }}% off</em>
+    {% endif %}
+  </div>
+
+  {% if product.available %}
+    {%- assign current_variant = product.selected_or_first_available_variant -%}
+    <product-form-mini>
+      {%- form 'product', product -%}
+        <input type="hidden" name="id" value="{{ current_variant.id }}">
+        <button type="submit" class="btn btn-ghost btn-sm" {% if current_variant == null %}disabled{% endif %}>
+          {%- if product.has_only_default_variant -%}
+            Add to cart
+          {%- else -%}
+            Choose options
+          {%- endif -%}
+        </button>
+      {%- endform -%}
+    </product-form-mini>
+  {% else %}
+    <button type="button" class="btn btn-ghost btn-sm" disabled>Sold out</button>
+  {% endif %}
+</article>
